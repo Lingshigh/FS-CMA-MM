@@ -1,0 +1,4 @@
+[ML][ERROR] model load failed: [WinError 1114] 动态链接库(DLL)初始化例程失败。 Error loading "C:\Users\HUAWEI\AppData\Roaming\Python\Python311\site-packages\torch\lib\c10.dll" or one of its dependencies.
+[STARTUP] FS-CMA-MM Backend v0.1.0 started
+INFO:     127.0.0.1:6606 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:6607 - "POST /api/detection/detect HTTP/1.1" 500 Internal Server Error

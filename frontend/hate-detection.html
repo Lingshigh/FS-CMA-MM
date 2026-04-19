@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FS-CMA-MM 训练与检测系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --bg-hover: #F8FAFC;
+
+            --accent-primary: #0891B2;
+            --accent-primary-hover: #0E7490;
+            --accent-primary-light: rgba(8, 145, 178, 0.08);
+            --accent-secondary: #6366F1;
+            --accent-success: #059669;
+            --accent-warning: #D97706;
+            --accent-error: #DC2626;
+
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+
+            --border-color: #E2E8F0;
+            --border-light: #F1F5F9;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo-text {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-primary);
+            background: var(--accent-primary-light);
+        }
+
+        .user-name {
+            color: var(--accent-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 8px 14px;
+            background: var(--accent-primary-light);
+            border-radius: 8px;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--accent-primary);
+            background: var(--accent-primary-light);
+        }
+
+        .tab-btn.active {
+            color: white;
+            background: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .tab-btn i {
+            font-size: 0.85rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .card-title i {
+            color: var(--accent-primary);
+        }
+
+        /* Grid Layout */
+        .training-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .training-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-primary-light);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:hover:not(:focus) {
+            border-color: var(--text-muted);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 10px;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary-light);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            appearance: none;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .checkbox-item input[type="checkbox"]:checked {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .checkbox-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .checkbox-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .checkbox-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(8, 145, 178, 0.25);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-error), #B91C1C);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* Log Panel */
+        .log-panel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            height: 380px;
+            overflow: hidden;
+        }
+
+        .log-header {
+            background: var(--bg-card);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .log-title i {
+            color: var(--accent-primary);
+        }
+
+        .log-content {
+            height: calc(100% - 48px);
+            overflow-y: auto;
+            padding: 16px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.8;
+        }
+
+        .log-entry {
+            margin-bottom: 2px;
+        }
+
+        .log-entry.info { color: var(--text-secondary); }
+        .log-entry.success { color: var(--accent-success); }
+        .log-entry.warning { color: var(--accent-warning); }
+        .log-entry.error { color: var(--accent-error); }
+        .log-entry.highlight { color: var(--accent-primary); font-weight: 600; }
+
+        .log-timestamp {
+            color: var(--text-muted);
+            margin-right: 8px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            margin-top: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .progress-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--bg-secondary);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .stat-value.accuracy { color: var(--accent-success); }
+        .stat-value.loss { color: var(--accent-warning); }
+        .stat-value.epoch { color: var(--accent-secondary); }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Detection Grid */
+        .detection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+        }
+
+        .detection-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .detection-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .detection-title i {
+            color: var(--accent-primary);
+        }
+
+        /* File Upload */
+        .file-upload {
+            position: relative;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 16px;
+            background: var(--bg-primary);
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-primary-light);
+        }
+
+        .file-upload input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+        }
+
+        .file-upload p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Result Display */
+        .result-display {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-badge {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .result-badge.hateful {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--accent-error);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .result-badge.normal {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--accent-success);
+            border: 1px solid rgba(5, 150, 105, 0.2);
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Training Table */
+        .training-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .training-table th,
+        .training-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .training-table th {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .training-table tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-hateful {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--accent-error);
+        }
+
+        .tag-normal {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--accent-success);
+        }
+
+        /* About Content */
+        .about-content h3 {
+            font-size: 1.1rem;
+            color: var(--accent-primary);
+            margin: 20px 0 10px;
+            font-weight: 600;
+        }
+
+        .about-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .about-content ul {
+            margin-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .about-content li {
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .about-content strong {
+            color: var(--text-primary);
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Sub Tab Navigation */
+        .subtab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 4px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .subtab-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .subtab-btn:hover {
+            color: var(--accent-primary);
+            background: var(--accent-primary-light);
+        }
+
+        .subtab-btn.active {
+            color: var(--accent-primary);
+            background: var(--bg-card);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .subtab-content {
+            display: none;
+        }
+
+        .subtab-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .training-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .detection-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tab-nav {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <span class="logo-text">FS-CMA-MM</span>
+            </a>
+            <nav class="user-nav">
+                <a href="index.html" class="nav-link">主页</a>
+                <a href="portfolio.html" class="nav-link">作品集</a>
+                <a href="profile.html" class="nav-link">个人中心</a>
+                <a href="#" class="nav-link" id="logoutBtn">退出</a>
+                <span class="user-name" id="welcomeUser">未登录</span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">多模态训练与检测系统</h1>
+            <p class="page-subtitle">基于 ViT-BERT 双编码器的少样本跨模态匹配系统</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="training">
+                <i class="fas fa-cogs"></i> 模型训练
+            </button>
+            <button class="tab-btn" data-tab="detection">
+                <i class="fas fa-search"></i> 内容检测
+            </button>
+            <button class="tab-btn" data-tab="datasets">
+                <i class="fas fa-database"></i> 训练数据
+            </button>
+            <button class="tab-btn" data-tab="about">
+                <i class="fas fa-info-circle"></i> 关于
+            </button>
+        </div>
+
+        <!-- Training Tab -->
+        <div class="tab-content active" id="tab-training">
+            <div class="training-grid">
+                <!-- Left Panel: Configuration -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-sliders-h"></i> 训练配置
+                    </h2>
+
+                    <!-- Sub Tab Navigation -->
+                    <div class="subtab-nav">
+                        <button class="subtab-btn active" data-subtab="basic">基础参数</button>
+                        <button class="subtab-btn" data-subtab="dataset">数据集</button>
+                        <button class="subtab-btn" data-subtab="experiment">实验</button>
+                    </div>
+
+                    <!-- Basic Parameters -->
+                    <div class="subtab-content active" id="subtab-basic">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Batch Size</label>
+                                <input type="number" class="form-input" id="config-batch-size" value="32" min="1" max="128">
+                                <div class="form-hint">优化后: 32 (有效batch=128)</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">训练轮数</label>
+                                <input type="number" class="form-input" id="config-epochs" value="15" min="1" max="100">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">学习率</label>
+                                <input type="number" class="form-input" id="config-lr" value="0.0003" step="0.00001" min="0.00001" max="0.1">
+                                <div class="form-hint">优化后: 3e-4</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">模型维度</label>
+                                <select class="form-select" id="config-dim">
+                                    <option value="512">512</option>
+                                    <option value="768" selected>768</option>
+                                    <option value="1024">1024</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">结果保存目录</label>
+                            <input type="text" class="form-input" id="config-save-dir" value="D:\FS_CMA_MM_Results">
+                        </div>
+                    </div>
+
+                    <!-- Dataset Selection -->
+                    <div class="subtab-content" id="subtab-dataset">
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-hateful-memes" checked>
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">Hateful Memes</div>
+                                    <div class="checkbox-desc">仇恨言论图像数据集 (10,000+ 样本)</div>
+                                </div>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-flickr30k" checked>
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">Flickr30k</div>
+                                    <div class="checkbox-desc">图像描述匹配数据集 (31,000 图像)</div>
+                                </div>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-coco" checked>
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">Hate Speech Detection</div>
+                                    <div class="checkbox-desc">仇恨言论检测数据集 (~440,000条)</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label class="form-label">每个数据集最大样本数</label>
+                            <input type="number" class="form-input" id="config-max-samples" value="5000" min="100" max="50000">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hateful Memes 图像目录</label>
+                            <input type="text" class="form-input" id="config-img-dir" value="D:\hateful_memes\img" placeholder="本地数据集路径">
+                        </div>
+                    </div>
+
+                    <!-- Experiment Options -->
+                    <div class="subtab-content" id="subtab-experiment">
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-ablation">
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">消融实验 (Ablation Study)</div>
+                                    <div class="checkbox-desc">测试不同模型组件的贡献</div>
+                                </div>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-visualization">
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">可视化分析</div>
+                                    <div class="checkbox-desc">生成注意力权重和特征分布图</div>
+                                </div>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="config-baseline">
+                                <div class="checkbox-label">
+                                    <div class="checkbox-title">基线对比</div>
+                                    <div class="checkbox-desc">与其他模型进行性能对比</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Control Buttons -->
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="startTrainingBtn">
+                            <i class="fas fa-play"></i> 开始训练
+                        </button>
+                        <button class="btn btn-danger" id="stopTrainingBtn" disabled>
+                            <i class="fas fa-stop"></i> 停止训练
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Log & Progress -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-terminal"></i> 训练日志
+                    </h2>
+
+                    <!-- Log Panel -->
+                    <div class="log-panel">
+                        <div class="log-header">
+                            <span class="log-title">
+                                <i class="fas fa-list"></i> 输出
+                            </span>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" id="clearLogBtn">
+                                <i class="fas fa-trash"></i> 清空
+                            </button>
+                        </div>
+                        <div class="log-content" id="logContent">
+                            <div class="log-entry info">
+                                <span class="log-timestamp">[--:--:--]</span>
+                                系统就绪，等待开始训练...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Section -->
+                    <div class="progress-section" id="progressSection" style="display: none;">
+                        <div class="progress-header">
+                            <span class="progress-label">训练进度</span>
+                            <span class="progress-value" id="progressValue">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid" id="statsGrid" style="display: none;">
+                        <div class="stat-card">
+                            <div class="stat-value epoch" id="statEpoch">0/0</div>
+                            <div class="stat-label">当前轮次</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value accuracy" id="statAccuracy">--%</div>
+                            <div class="stat-label">准确率</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value loss" id="statLoss">--</div>
+                            <div class="stat-label">损失值</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value accuracy" id="statBestAcc">--%</div>
+                            <div class="stat-label">最佳</div>
+                        </div>
+                    </div>
+
+                    <!-- Open Results Button -->
+                    <div class="btn-group" id="resultsBtnGroup" style="display: none;">
+                        <button class="btn btn-secondary" id="openResultsBtn">
+                            <i class="fas fa-folder-open"></i> 打开结果文件夹
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Tab -->
+        <div class="tab-content" id="tab-detection">
+            <div class="detection-grid">
+                <!-- Image Detection -->
+                <div class="detection-card">
+                    <h3 class="detection-title">
+                        <i class="fas fa-image"></i> 图片内容检测
+                    </h3>
+                    <div class="file-upload" id="imageUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>点击或拖拽上传图片</p>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">支持 JPG, PNG, GIF 格式</p>
+                        <input type="file" id="imageFile" accept="image/*">
+                    </div>
+                    <img id="imagePreview" class="preview-img" alt="预览">
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="form-label">关联文本（可选）</label>
+                        <textarea class="form-input" id="imageText" rows="3" placeholder="输入与图片相关的文字描述..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="detectImageBtn" style="width: 100%;">
+                        <i class="fas fa-search"></i> 检测图片内容
+                    </button>
+                    <div class="result-display" id="imageResult" style="display: none;">
+                        <div class="result-header">
+                            <span style="font-weight: 600;">检测结果</span>
+                            <span class="result-badge" id="imageResultBadge">--</span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                            仇恨概率: <span id="imageHateProb">--</span>%
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="imageConfidenceFill" style="width: 0%;"></div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">
+                            处理时间: <span id="imageProcessTime">--</span>ms
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Detection -->
+                <div class="detection-card">
+                    <h3 class="detection-title">
+                        <i class="fas fa-font"></i> 文本内容检测
+                    </h3>
+                    <div class="form-group">
+                        <label class="form-label">输入待检测文本</label>
+                        <textarea class="form-input" id="textInput" rows="5" placeholder="输入需要检测的文本内容..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="detectTextBtn" style="width: 100%;">
+                        <i class="fas fa-search"></i> 检测文本内容
+                    </button>
+                    <div class="result-display" id="textResult" style="display: none;">
+                        <div class="result-header">
+                            <span style="font-weight: 600;">检测结果</span>
+                            <span class="result-badge" id="textResultBadge">--</span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                            仇恨概率: <span id="textHateProb">--</span>%
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="textConfidenceFill" style="width: 0%;"></div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">
+                            处理时间: <span id="textProcessTime">--</span>ms
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datasets Tab -->
+        <div class="tab-content" id="tab-datasets">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-upload"></i> 训练数据上传
+                </h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">训练文本</label>
+                        <textarea class="form-input" id="trainText" rows="4" placeholder="输入训练文本..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">标注类型</label>
+                        <select class="form-select" id="trainLabel">
+                            <option value="non_hateful">正常内容</option>
+                            <option value="hateful">仇恨内容</option>
+                        </select>
+                        <div style="margin-top: 16px;">
+                            <label class="form-label">或上传训练文件</label>
+                            <div class="file-upload" style="padding: 20px;">
+                                <i class="fas fa-file-upload"></i>
+                                <p>点击上传 CSV/JSON 文件</p>
+                                <input type="file" id="trainFile" accept=".csv,.json">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="uploadTrainBtn">
+                        <i class="fas fa-upload"></i> 上传训练数据
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-database"></i> 训练数据集
+                </h2>
+                <table class="training-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>文本内容</th>
+                            <th>标签</th>
+                            <th>上传时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainingDataList">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                暂无训练数据
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- About Tab -->
+        <div class="tab-content" id="tab-about">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-info-circle"></i> FS-CMA-MM 系统介绍
+                </h2>
+                <div class="about-content">
+                    <h3>系统概述</h3>
+                    <p>FS-CMA-MM (Few-Shot Cross-Modal Attention Multi-Modal Matching) 是一个基于 ViT-BERT 双编码器架构的少样本社交媒体仇恨言论检测系统。</p>
+
+                    <h3>核心特性</h3>
+                    <ul>
+                        <li><strong>双编码器架构：</strong>使用 Vision Transformer (ViT) 处理图像，BERT 处理文本</li>
+                        <li><strong>跨模态注意力：</strong>实现 Text-to-Image 和 Image-to-Text 双向注意力机制</li>
+                        <li><strong>混合精度训练：</strong>采用 AMP 混合精度技术，加速 2-3 倍</li>
+                        <li><strong>少样本学习：</strong>支持 100-5000 样本的动态 epoch 训练</li>
+                        <li><strong>多数据集支持：</strong>支持 Hateful Memes、Flickr30k、Hate Speech Detection 等数据集</li>
+                        <li><strong>可视化分析：</strong>支持注意力权重热图和 t-SNE 特征分布可视化</li>
+                    </ul>
+
+                    <h3>技术架构</h3>
+                    <ul>
+                        <li><strong>图像编码器：</strong>ViT-Base (224x224, patch=16x16, depth=6, heads=8)</li>
+                        <li><strong>文本编码器：</strong>BERT-base-uncased (12 layers, 768 dim)</li>
+                        <li><strong>跨模态融合：</strong>8头双向注意力机制</li>
+                        <li><strong>分类器：</strong>MLP (768 → 384 → 2)</li>
+                        <li><strong>优化策略：</strong>梯度累积 + AMP混合精度 + 学习率预热</li>
+                    </ul>
+
+                    <h3>默认配置</h3>
+                    <ul>
+                        <li>Batch Size: 32 (有效 128，含梯度累积4步)</li>
+                        <li>Epochs: 15</li>
+                        <li>Learning Rate: 3e-4</li>
+                        <li>Model Dimension: 768</li>
+                        <li>混合精度 (AMP): 启用</li>
+                        <li>验证集比例: 10%</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>正在处理请求，请稍候...</p>
+        </div>
+    </main>
+
+    <script src="./auth.js"></script>
+    <script>
+        const APP_API_BASE = 'http://localhost:8000/api';
+        const DETECTION_API = `${APP_API_BASE}/detection`;
+        const TRAINING_API = `${APP_API_BASE}/training`;
+
+        let currentImageBase64 = null;
+        let trainingPollTimer = null;
+        let isTraining = false;
+        let currentSessionId = null;
+        let displayedLogKeys = new Set();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!requireLogin('hate-detection.html')) return;
+            initAuthUI();
+            initEventListeners();
+            loadTrainingData();
+            fetchConfigPresets();
+        });
+
+        function initAuthUI() {
+            const name = localStorage.getItem('fscmamm_username') || '已登录用户';
+            document.getElementById('welcomeUser').textContent = name;
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                clearAuthSession();
+                window.location.href = 'login.html?next=hate-detection.html';
+            });
+        }
+
+        function initEventListeners() {
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    switchTab(tabId);
+                });
+            });
+
+            document.querySelectorAll('.subtab-btn[data-subtab]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const subtabId = this.dataset.subtab;
+                    switchSubTab(subtabId);
+                });
+            });
+
+            document.getElementById('startTrainingBtn').addEventListener('click', startTraining);
+            document.getElementById('stopTrainingBtn').addEventListener('click', stopTraining);
+            document.getElementById('clearLogBtn').addEventListener('click', clearLogs);
+            document.getElementById('openResultsBtn').addEventListener('click', openResultsFolder);
+
+            document.getElementById('imageFile').addEventListener('change', handleImageSelect);
+            document.getElementById('detectImageBtn').addEventListener('click', detectImage);
+            document.getElementById('detectTextBtn').addEventListener('click', detectText);
+
+            document.getElementById('uploadTrainBtn').addEventListener('click', uploadTrainingData);
+
+            setupDragAndDrop();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === `tab-${tabId}`);
+            });
+        }
+
+        function switchSubTab(subtabId) {
+            document.querySelectorAll('.subtab-btn[data-subtab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.subtab === subtabId);
+            });
+            document.querySelectorAll('.subtab-content').forEach(content => {
+                content.style.display = content.id === `subtab-${subtabId}` ? 'block' : 'none';
+            });
+        }
+
+        function getTrainingConfig() {
+            return {
+                batch_size: parseInt(document.getElementById('config-batch-size').value),
+                num_epochs: parseInt(document.getElementById('config-epochs').value),
+                learning_rate: parseFloat(document.getElementById('config-lr').value),
+                dim: parseInt(document.getElementById('config-dim').value),
+                save_dir: document.getElementById('config-save-dir').value,
+                use_hateful_memes: document.getElementById('config-hateful-memes').checked,
+                use_flickr30k: document.getElementById('config-flickr30k').checked,
+                use_coco: document.getElementById('config-coco').checked,
+                max_samples_per_dataset: parseInt(document.getElementById('config-max-samples').value),
+                hateful_memes_img_dir: document.getElementById('config-img-dir').value,
+                run_ablation: document.getElementById('config-ablation').checked,
+                run_visualization: document.getElementById('config-visualization').checked,
+                run_baseline_comparison: document.getElementById('config-baseline').checked,
+            };
+        }
+
+        function validateConfig(config) {
+            if (config.num_epochs < 1) { alert('Epochs 必须大于 0'); return false; }
+            if (config.learning_rate <= 0) { alert('Learning rate 必须大于 0'); return false; }
+            if (!config.use_hateful_memes && !config.use_flickr30k && !config.use_coco) {
+                alert('至少需要选择一个数据集'); return false;
+            }
+            return true;
+        }
+
+        async function fetchConfigPresets() {
+            try {
+                const response = await fetch(`${TRAINING_API}/config-presets`);
+                if (response.ok) {
+                    const config = await response.json();
+                    document.getElementById('config-batch-size').value = config.batch_size || 32;
+                    document.getElementById('config-epochs').value = config.num_epochs || 15;
+                    document.getElementById('config-lr').value = config.learning_rate || 3e-4;
+                    document.getElementById('config-dim').value = config.dim || 768;
+                    if (config.save_dir) document.getElementById('config-save-dir').value = config.save_dir;
+                    if (config.max_samples_per_dataset) document.getElementById('config-max-samples').value = config.max_samples_per_dataset;
+                    if (config.use_hateful_memes !== undefined) document.getElementById('config-hateful-memes').checked = config.use_hateful_memes;
+                    if (config.use_flickr30k !== undefined) document.getElementById('config-flickr30k').checked = config.use_flickr30k;
+                    if (config.use_coco !== undefined) document.getElementById('config-coco').checked = config.use_coco;
+                    if (config.run_ablation !== undefined) document.getElementById('config-ablation').checked = config.run_ablation;
+                    if (config.run_visualization !== undefined) document.getElementById('config-visualization').checked = config.run_visualization;
+                    if (config.run_baseline_comparison !== undefined) document.getElementById('config-baseline').checked = config.run_baseline_comparison;
+                }
+            } catch (e) { console.log('Failed to fetch config presets:', e); }
+        }
+
+        async function startTraining() {
+            const config = getTrainingConfig();
+            if (!validateConfig(config)) return;
+            if (!confirm('确定开始训练吗？训练可能需要较长时间。')) return;
+
+            isTraining = true;
+            currentSessionId = Date.now();
+
+            document.getElementById('startTrainingBtn').disabled = true;
+            document.getElementById('stopTrainingBtn').disabled = false;
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('statsGrid').style.display = 'grid';
+            document.getElementById('resultsBtnGroup').style.display = 'none';
+
+            clearLogs();
+            addLog('='.repeat(60), 'info');
+            addLog(`🚀 开始训练 - ${new Date().toLocaleString('zh-CN')}`, 'highlight');
+            addLog('='.repeat(60), 'info');
+
+            startTrainingPoll();
+
+            try {
+                const response = await fetch(`${TRAINING_API}/start-advanced`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSessionId, config: config })
+                });
+                const result = await response.json();
+                if (!result.success) {
+                    addLog(`❌ 启动失败: ${result.message}`, 'error');
+                    stopTraining();
+                } else {
+                    addLog('✓ 训练任务已启动', 'success');
+                }
+            } catch (e) {
+                addLog(`❌ 请求失败: ${e.message}`, 'error');
+                stopTraining();
+            }
+        }
+
+        async function stopTraining() {
+            if (!isTraining) return;
+            try {
+                await fetch(`${TRAINING_API}/stop`, { method: 'POST' });
+                addLog('⚠️ 训练已停止', 'warning');
+            } catch (e) { console.error('Stop training failed:', e); }
+
+            isTraining = false;
+            if (trainingPollTimer) { clearTimeout(trainingPollTimer); trainingPollTimer = null; }
+
+            document.getElementById('startTrainingBtn').disabled = false;
+            document.getElementById('stopTrainingBtn').disabled = true;
+        }
+
+        function startTrainingPoll() { pollTrainingStatus(); }
+
+        async function pollTrainingStatus() {
+            if (!isTraining) return;
+
+            try {
+                const response = await fetch(`${TRAINING_API}/status`);
+                const status = await response.json();
+                updateTrainingUI(status);
+
+                if (status.status === 'running' || status.status === 'preparing') {
+                    trainingPollTimer = setTimeout(pollTrainingStatus, 2000);
+                } else if (status.status === 'completed') {
+                    isTraining = false;
+                    document.getElementById('startTrainingBtn').disabled = false;
+                    document.getElementById('stopTrainingBtn').disabled = true;
+                    document.getElementById('resultsBtnGroup').style.display = 'flex';
+                    addLog('='.repeat(60), 'info');
+                    addLog(`🎉 训练完成! 最佳准确率: ${status.best_acc?.toFixed(2)}%`, 'success');
+                    addLog('='.repeat(60), 'info');
+                } else if (status.status === 'failed') {
+                    isTraining = false;
+                    document.getElementById('startTrainingBtn').disabled = false;
+                    document.getElementById('stopTrainingBtn').disabled = true;
+                    addLog(`❌ 训练失败: ${status.error_message}`, 'error');
+                }
+            } catch (e) {
+                console.error('Poll status failed:', e);
+                trainingPollTimer = setTimeout(pollTrainingStatus, 5000);
+            }
+        }
+
+        function updateTrainingUI(status) {
+            document.getElementById('progressValue').textContent = `${status.progress || 0}%`;
+            document.getElementById('progressFill').style.width = `${status.progress || 0}%`;
+            document.getElementById('statEpoch').textContent = `${status.current_epoch || 0}/${status.total_epochs || 0}`;
+            document.getElementById('statAccuracy').textContent = status.current_acc ? `${status.current_acc.toFixed(2)}%` : '--%';
+            document.getElementById('statLoss').textContent = status.current_loss ? status.current_loss.toFixed(4) : '--';
+            document.getElementById('statBestAcc').textContent = status.best_acc ? `${status.best_acc.toFixed(2)}%` : '--%';
+
+            if (status.logs && status.logs.length > 0) {
+                const recentLogs = status.logs.slice(-10);
+                recentLogs.forEach(log => {
+                    const level = log.includes('❌') ? 'error' :
+                                  log.includes('✓') || log.includes('🎉') ? 'success' :
+                                  log.includes('⚠️') ? 'warning' :
+                                  log.includes('🚀') || log.includes('📊') || log.includes('🏗️') ? 'highlight' : 'info';
+                    addLog(log, level, false);
+                });
+            }
+        }
+
+        function addLog(message, level = 'info', append = true) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString('zh-CN');
+            const logKey = `${level}:${message.substring(0, 50)}`;
+
+            if (!append && displayedLogKeys.has(logKey)) return;
+
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${level}`;
+            entry.innerHTML = `<span class="log-timestamp">[${timestamp}]</span> ${message}`;
+            entry.dataset.logKey = logKey;
+            logContent.appendChild(entry);
+            displayedLogKeys.add(logKey);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logContent').innerHTML = '';
+            displayedLogKeys.clear();
+        }
+
+        function openResultsFolder() {
+            const saveDir = document.getElementById('config-save-dir').value;
+            window.open(`file:///${saveDir.replace(/\\/g, '/')}`);
+        }
+
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.match('image.*')) { alert('请选择图片文件！'); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+                currentImageBase64 = e.target.result.split(',')[1];
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function detectImage() {
+            const text = document.getElementById('imageText').value.trim();
+            if (!currentImageBase64 && !text) { alert('请上传图片或输入文本！'); return; }
+
+            showLoader();
+            try {
+                const formData = new FormData();
+                if (text) formData.append('text', text);
+                const fileInput = document.getElementById('imageFile');
+                if (fileInput.files[0]) formData.append('image_file', fileInput.files[0]);
+
+                const response = await fetch(`${DETECTION_API}/upload`, { method: 'POST', body: formData });
+                const result = await response.json();
+                displayImageResult(result);
+            } catch (e) { alert(`检测失败: ${e.message}`); }
+            finally { hideLoader(); }
+        }
+
+        async function detectText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) { alert('请输入要检测的文本！'); return; }
+
+            showLoader();
+            try {
+                const response = await fetch(`${DETECTION_API}/text-only`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const result = await response.json();
+                displayTextResult(result);
+            } catch (e) { alert(`检测失败: ${e.message}`); }
+            finally { hideLoader(); }
+        }
+
+        function displayImageResult(result) {
+            const isHateful = result.result.label === 'hateful';
+            const hateProb = Math.round(result.result.hateful_prob * 100);
+            document.getElementById('imageResultBadge').textContent = isHateful ? '仇恨内容' : '正常内容';
+            document.getElementById('imageResultBadge').className = `result-badge ${isHateful ? 'hateful' : 'normal'}`;
+            document.getElementById('imageHateProb').textContent = hateProb;
+            document.getElementById('imageConfidenceFill').style.width = `${hateProb}%`;
+            document.getElementById('imageProcessTime').textContent = result.result.processing_time_ms;
+            document.getElementById('imageResult').style.display = 'block';
+        }
+
+        function displayTextResult(result) {
+            const isHateful = result.result.label === 'hateful';
+            const hateProb = Math.round(result.result.hateful_prob * 100);
+            document.getElementById('textResultBadge').textContent = isHateful ? '仇恨内容' : '正常内容';
+            document.getElementById('textResultBadge').className = `result-badge ${isHateful ? 'hateful' : 'normal'}`;
+            document.getElementById('textHateProb').textContent = hateProb;
+            document.getElementById('textConfidenceFill').style.width = `${hateProb}%`;
+            document.getElementById('textProcessTime').textContent = result.result.processing_time_ms;
+            document.getElementById('textResult').style.display = 'block';
+        }
+
+        async function loadTrainingData() {
+            try {
+                const response = await fetch(`${TRAINING_API}/data?limit=20`);
+                const data = await response.json();
+                renderTrainingData(data);
+            } catch (e) { console.error('Load training data failed:', e); }
+        }
+
+        function renderTrainingData(data) {
+            const tbody = document.getElementById('trainingDataList');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">暂无训练数据</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            data.forEach((item, index) => {
+                const shortText = item.text.length > 50 ? item.text.substring(0, 50) + '...' : item.text;
+                const isHateful = item.label === 'hateful';
+                const uploadTime = new Date(item.created_at).toLocaleString('zh-CN');
+                html += `<tr>
+                    <td>${index + 1}</td>
+                    <td title="${item.text}">${shortText}</td>
+                    <td><span class="tag ${isHateful ? 'tag-hateful' : 'tag-normal'}">${isHateful ? '仇恨内容' : '正常内容'}</span></td>
+                    <td>${uploadTime}</td>
+                    <td><button onclick="deleteTrainingData(${item.id})" style="background: rgba(220,38,38,0.1); color: var(--accent-error); border: 1px solid rgba(220,38,38,0.2); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">删除</button></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        async function uploadTrainingData() {
+            const text = document.getElementById('trainText').value.trim();
+            const label = document.getElementById('trainLabel').value;
+            const file = document.getElementById('trainFile').files[0];
+            if (!text && !file) { alert('请输入训练文本或选择训练文件！'); return; }
+
+            showLoader();
+            try {
+                if (file) {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('label', label);
+                    const response = await fetch(`${TRAINING_API}/data/upload-file`, { method: 'POST', body: formData });
+                    const result = await response.json();
+                    alert(`文件上传成功！导入 ${result.imported_count} 条数据`);
+                    document.getElementById('trainFile').value = '';
+                } else if (text) {
+                    await fetch(`${TRAINING_API}/data`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text, label, label_cn: label === 'hateful' ? '仇恨内容' : '正常内容', source: 'manual_upload' })
+                    });
+                    alert('训练数据上传成功！');
+                    document.getElementById('trainText').value = '';
+                }
+                loadTrainingData();
+            } catch (e) { alert(`上传失败: ${e.message}`); }
+            finally { hideLoader(); }
+        }
+
+        window.deleteTrainingData = async function(dataId) {
+            if (!confirm('确定删除这条训练数据吗？')) return;
+            try {
+                await fetch(`${TRAINING_API}/data/${dataId}`, { method: 'DELETE' });
+                alert('训练数据已删除');
+                loadTrainingData();
+            } catch (e) { alert(`删除失败: ${e.message}`); }
+        };
+
+        function setupDragAndDrop() {
+            const uploadArea = document.getElementById('imageUploadArea');
+            uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--accent-primary)'; uploadArea.style.background = 'var(--accent-primary-light)'; });
+            uploadArea.addEventListener('dragleave', (e) => { e.preventDefault(); uploadArea.style.borderColor = ''; uploadArea.style.background = ''; });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '';
+                uploadArea.style.background = '';
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    document.getElementById('imageFile').files = files;
+                    handleImageSelect({ target: { files: files } });
+                }
+            });
+        }
+
+        function showLoader() { document.getElementById('loader').style.display = 'block'; }
+        function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+    </script>
+</body>
+</html>

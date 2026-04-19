@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人作品集 | 设计师与创业者</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 极光背景效果 */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(20, 10, 40, 0.8) 0%,
+                rgba(0, 0, 5, 0.9) 100%
+            );
+            overflow: hidden;
+        }
+
+        /* 光线条纹 - 使用伪元素创建多个彩色条纹 */
+        .aurora-bg::before,
+        .aurora-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        /* 主光带 - 紫色/粉色 */
+        .aurora-bg::before {
+            background: linear-gradient(
+                45deg,
+                rgba(138, 43, 226, 0.8) 0%,
+                rgba(255, 105, 180, 0.6) 25%,
+                rgba(30, 144, 255, 0.4) 50%,
+                rgba(138, 43, 226, 0.8) 75%
+            );
+            background-size: 400% 400%;
+            animation: aurora-move 15s ease-in-out infinite;
+        }
+
+        /* 次光带 - 蓝色/品红 */
+        .aurora-bg::after {
+            background: linear-gradient(
+                135deg,
+                rgba(0, 191, 255, 0.6) 0%,
+                rgba(255, 20, 147, 0.5) 25%,
+                rgba(147, 112, 219, 0.4) 50%,
+                rgba(0, 191, 255, 0.6) 75%
+            );
+            background-size: 300% 300%;
+            animation: aurora-move-secondary 20s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        /* 中心放射光线 */
+        .aurora-bg::before {
+            -webkit-mask: radial-gradient(circle at center, transparent 30%, black 70%);
+            mask: radial-gradient(circle at center, transparent 30%, black 70%);
+        }
+
+        /* 光线条纹动画 */
+        @keyframes aurora-move {
+            0% {
+                background-position: 0% 50%;
+                transform: rotate(0deg) scale(1);
+            }
+            25% {
+                background-position: 100% 50%;
+                transform: rotate(5deg) scale(1.05);
+            }
+            50% {
+                background-position: 50% 100%;
+                transform: rotate(0deg) scale(1.1);
+            }
+            75% {
+                background-position: 0% 100%;
+                transform: rotate(-5deg) scale(1.05);
+            }
+            100% {
+                background-position: 0% 50%;
+                transform: rotate(0deg) scale(1);
+            }
+        }
+
+        @keyframes aurora-move-secondary {
+            0% {
+                background-position: 100% 0%;
+                transform: rotate(0deg) scale(1);
+            }
+            33% {
+                background-position: 0% 100%;
+                transform: rotate(3deg) scale(1.03);
+            }
+            66% {
+                background-position: 100% 100%;
+                transform: rotate(-3deg) scale(1.06);
+            }
+            100% {
+                background-position: 100% 0%;
+                transform: rotate(0deg) scale(1);
+            }
+        }
+
+        /* 添加动态粒子效果 */
+        .aurora-bg::before {
+            /* 创建光点粒子 */
+            box-shadow:
+                /* 中心大光点 */
+                inset 0 0 100px rgba(138, 43, 226, 0.3),
+                inset 0 0 200px rgba(255, 105, 180, 0.2),
+                /* 散射光点 */
+                0 0 50px rgba(138, 43, 226, 0.4),
+                0 0 100px rgba(255, 105, 180, 0.3),
+                0 0 150px rgba(30, 144, 255, 0.2);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .aurora-bg::before,
+            .aurora-bg::after {
+                animation-duration: 20s;
+            }
+        }
+
+        /* 玻璃态个人资料卡 */
+        .profile-card {
+            background: rgba(20, 25, 40, 0.25);
+            backdrop-filter: blur(15px) saturate(180%);
+            -webkit-backdrop-filter: blur(15px) saturate(180%);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3rem 2.5rem;
+            max-width: 500px;
+            margin: 4rem auto;
+            text-align: center;
+            position: relative;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                0 0 60px rgba(138, 43, 226, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-8px);
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                0 0 80px rgba(138, 43, 226, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        /* 头像容器 */
+        .avatar-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 40px rgba(138, 43, 226, 0.4);
+            position: relative;
+            z-index: 2;
+        }
+
+        .avatar-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(138, 43, 226, 0.4) 0%,
+                rgba(255, 105, 180, 0.3) 30%,
+                transparent 70%
+            );
+            filter: blur(15px);
+            z-index: 1;
+            animation: glow-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* 姓名与标题 */
+        .name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #b19cd9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .bio {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2rem;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* CTA按钮 */
+        .cta-button {
+            background: linear-gradient(135deg, #8a2be2, #ff69b4);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(138, 43, 226, 0.6);
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        /* 社交链接 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(138, 43, 226, 0.2), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .social-link:hover {
+            color: white;
+            background: rgba(138, 43, 226, 0.2);
+            border-color: rgba(138, 43, 226, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .social-link:hover::before {
+            opacity: 1;
+        }
+
+        .social-link:nth-child(2):hover {
+            background: rgba(10, 102, 194, 0.2);
+            border-color: rgba(10, 102, 194, 0.5);
+        }
+
+        .social-link:nth-child(3):hover {
+            background: rgba(234, 76, 137, 0.2);
+            border-color: rgba(234, 76, 137, 0.5);
+        }
+
+        .social-link:nth-child(4):hover {
+            background: rgba(0, 92, 255, 0.2);
+            border-color: rgba(0, 92, 255, 0.5);
+        }
+
+        .social-link:nth-child(5):hover {
+            background: rgba(29, 161, 242, 0.2);
+            border-color: rgba(29, 161, 242, 0.5);
+        }
+
+        /* 工具与技术板块 */
+        .tools-section {
+            background: rgba(15, 20, 35, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3rem 2.5rem;
+            margin: 3rem auto;
+            max-width: 1000px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+        }
+
+        .section-title i {
+            color: #8a2be2;
+            font-size: 1.8rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2.5rem;
+        }
+
+        /* 工具网格 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .tool-card {
+            background: rgba(30, 35, 50, 0.4);
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(138, 43, 226, 0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(138, 43, 226, 0.3);
+            box-shadow: 0 15px 30px rgba(138, 43, 226, 0.2);
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #8a2be2;
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover .tool-icon {
+            transform: scale(1.1);
+        }
+
+        .tool-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .tool-category {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 项目板块 */
+        .projects-section {
+            background: rgba(15, 20, 35, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3rem 2.5rem;
+            margin: 3rem auto;
+            max-width: 1000px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: rgba(25, 30, 45, 0.6);
+            border-radius: 16px;
+            padding: 1.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.05), rgba(255, 105, 180, 0.05));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(138, 43, 226, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .project-card:hover::before {
+            opacity: 1;
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .project-badge {
+            background: rgba(138, 43, 226, 0.2);
+            color: #b19cd9;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .project-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 1.5rem;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-tag {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #8a2be2;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .project-link:hover {
+            color: #ff69b4;
+        }
+
+        .project-link i {
+            transition: transform 0.3s ease;
+        }
+
+        .project-link:hover i {
+            transform: translateX(5px);
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 3rem;
+        }
+
+        .footer-note {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* 响应式调整 - 补充 */
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 1rem;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card,
+            .tools-section,
+            .projects-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .name {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 极光背景容器 -->
+    <div class="aurora-bg"></div>
+
+    <!-- 主容器 -->
+    <main class="container">
+        <!-- 玻璃态个人资料卡 -->
+        <section class="profile-card">
+            <div class="avatar-container">
+                <img src="./assets/my-photo.png"
+                     alt="个人头像" class="avatar">
+                <div class="avatar-glow"></div>
+            </div>
+
+            <h1 class="name">胡凯昕</h1>
+            <p class="title">设计师与创业者</p>
+            <p class="bio">专注于跨模态AI、用户体验与前沿技术融合。FS-CMA-MM多模态仇恨言论检测项目负责人。</p>
+
+            <button class="cta-button">
+                <i class="fas fa-hand-wave"></i> 打个招呼
+            </button>
+
+            <div class="social-links">
+                <a href="#" class="social-link" aria-label="GitHub">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="Dribbble">
+                    <i class="fab fa-dribbble"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="Behance">
+                    <i class="fab fa-behance"></i>
+                </a>
+                <a href="#" class="social-link" aria-label="Twitter">
+                    <i class="fab fa-twitter"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- 工具与技术板块 -->
+        <section class="tools-section">
+            <h2 class="section-title">
+                <i class="fas fa-tools"></i> 工具与技术
+            </h2>
+            <p class="section-subtitle">熟练使用的设计开发工具与技术栈</p>
+
+            <div class="tools-grid">
+                <!-- 设计工具 -->
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-figma"></i>
+                    </div>
+                    <h3 class="tool-name">Figma</h3>
+                    <p class="tool-category">UI/UX 设计</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-wave-square"></i>
+                    </div>
+                    <h3 class="tool-name">Framer</h3>
+                    <p class="tool-category">交互原型</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-adobe"></i>
+                    </div>
+                    <h3 class="tool-name">Photoshop</h3>
+                    <p class="tool-category">图像处理</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-pen-nib"></i>
+                    </div>
+                    <h3 class="tool-name">Illustrator</h3>
+                    <p class="tool-category">矢量图形</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-sketch"></i>
+                    </div>
+                    <h3 class="tool-name">Sketch</h3>
+                    <p class="tool-category">界面设计</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3 class="tool-name">Adobe XD</h3>
+                    <p class="tool-category">用户体验</p>
+                </div>
+
+                <!-- 开发工具 -->
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-python"></i>
+                    </div>
+                    <h3 class="tool-name">Python</h3>
+                    <p class="tool-category">后端开发</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-js"></i>
+                    </div>
+                    <h3 class="tool-name">JavaScript</h3>
+                    <p class="tool-category">前端开发</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fab fa-react"></i>
+                    </div>
+                    <h3 class="tool-name">React</h3>
+                    <p class="tool-category">前端框架</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="tool-name">FastAPI</h3>
+                    <p class="tool-category">API 框架</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="tool-name">PyTorch</h3>
+                    <p class="tool-category">深度学习</p>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <h3 class="tool-name">Docker</h3>
+                    <p class="tool-category">容器化</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目展示板块（可选） -->
+        <section class="projects-section">
+            <h2 class="section-title">
+                <i class="fas fa-code-branch"></i> 精选项目
+            </h2>
+            <p class="section-subtitle">跨模态AI与设计融合的创新实践</p>
+
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">FS-CMA-MM 检测系统</h3>
+                        <span class="project-badge">AI/ML</span>
+                    </div>
+                    <p class="project-desc">基于跨模态注意力的少样本多模态仇恨言论检测系统，融合ViT与BERT架构。</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">PyTorch</span>
+                        <span class="tech-tag">Transformers</span>
+                        <span class="tech-tag">FastAPI</span>
+                    </div>
+                    <a href="hate-detection.html" class="project-link" data-project="fscmamm">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">智能设计助手</h3>
+                        <span class="project-badge">Design</span>
+                    </div>
+                    <p class="project-desc">AI驱动的设计工具，自动生成UI组件并提供设计系统建议。</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Figma API</span>
+                        <span class="tech-tag">React</span>
+                        <span class="tech-tag">OpenAI</span>
+                    </div>
+                    <a href="#" class="project-link">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="project-card">
+                    <div class="project-header">
+                        <h3 class="project-title">数据可视化平台</h3>
+                        <span class="project-badge">Dev</span>
+                    </div>
+                    <p class="project-desc">交互式数据可视化仪表板，支持实时数据流与多维度分析。</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">D3.js</span>
+                        <span class="tech-tag">Vue.js</span>
+                        <span class="tech-tag">WebSocket</span>
+                    </div>
+                    <a href="#" class="project-link">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© 2024 个人作品集 | 融合设计与技术的前沿探索</p>
+            <p class="footer-note">基于 FS-CMA-MM 毕业项目构建</p>
+        </footer>
+    </main>
+
+    <script>
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // CTA按钮点击事件
+            const ctaButton = document.querySelector('.cta-button');
+            if (ctaButton) {
+                ctaButton.addEventListener('click', function() {
+                    // 添加点击动画
+                    this.classList.add('clicked');
+                    setTimeout(() => {
+                        this.classList.remove('clicked');
+                    }, 300);
+
+                    // 显示提示消息
+                    alert('👋 感谢您的关注！很高兴与您交流设计与技术。');
+                });
+            }
+
+            // 社交链接点击事件
+            const socialLinks = document.querySelectorAll('.social-link');
+            socialLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const platform = this.getAttribute('aria-label');
+                    console.log(`跳转到 ${platform} (示例链接)`);
+                    // 实际使用时应取消注释以下行并替换为真实URL
+                    // window.open(this.href, '_blank');
+                });
+            });
+
+            // 项目链接点击事件 - 使用auth.js的isLoggedIn函数
+            const projectLinks = document.querySelectorAll('.project-link');
+            projectLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const projectTitle = this.closest('.project-card').querySelector('.project-title').textContent;
+                    console.log(`查看项目: ${projectTitle}`);
+
+                    // FS-CMA-MM 项目：按登录态无感跳转
+                    if (this.dataset.project === 'fscmamm') {
+                        e.preventDefault();
+                        if (isLoggedIn()) {
+                            window.location.href = 'hate-detection.html';
+                        } else {
+                            const next = encodeURIComponent('hate-detection.html');
+                            window.location.href = `login.html?next=${next}`;
+                        }
+                    }
+                });
+            });
+
+            // 动态更新年份
+            const yearElement = document.querySelector('.footer p');
+            if (yearElement && yearElement.textContent.includes('2024')) {
+                const currentYear = new Date().getFullYear();
+                yearElement.textContent = yearElement.textContent.replace('2024', currentYear);
+            }
+
+            // 控制台欢迎信息
+            console.log('%c🎨 个人作品集已加载', 'color: #8a2be2; font-size: 16px; font-weight: bold;');
+            console.log('%c基于 FS-CMA-MM 毕业项目构建', 'color: rgba(255, 255, 255, 0.7);');
+        });
+
+        // 添加CSS类用于点击动画
+        const style = document.createElement('style');
+        style.textContent = `
+            .cta-button.clicked {
+                transform: scale(0.95);
+                box-shadow: 0 5px 20px rgba(138, 43, 226, 0.4) !important;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <script src="./auth.js"></script>
+</body>
+</html>

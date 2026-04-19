@@ -1,0 +1,6 @@
+INFO:     Will watch for changes in these directories: ['D:\\PyCharm Community Edition 2023.2.5\\毕业论文\\毕设\\backend\\app', 'D:\\PyCharm Community Edition 2023.2.5\\毕业论文\\毕设\\backend\\ml']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [52204] using StatReload
+INFO:     Started server process [53200]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
